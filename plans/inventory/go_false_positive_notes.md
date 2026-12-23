@@ -1,10 +1,12 @@
 # Go → Crystal False Positive Notes
 
-Historical naming/structural notes for rows that automated discovery reports but
-the Crystal port covers under another name. They still explain the
-`intentional_divergence` rows in `go_port_inventory.tsv` (unexported helpers that
-tree-sitter discovers). The old `go_port_remaining_heuristic.tsv` snapshot was a
-regex-era heuristic and has been removed.
+Historical naming/structural notes for rows that declaration discovery reports
+but the Crystal port covers under another name. They explain why many
+`intentional_divergence` rows in the Porting ledger
+(`plans/inventory/go_baseline.json`) are unexported helpers or differently named
+Crystal declarations, and why typed reconciliation still reports many
+`unmapped_source`/`ambiguous` mappings. The old `go_port_remaining_heuristic.tsv`
+snapshot was a regex-era heuristic and has been removed.
 
 ## Naming Convention Mappings
 

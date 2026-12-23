@@ -3,23 +3,49 @@
 This is the first thing to read in a new session. It takes a few minutes to get
 back to a known-good state.
 
+## 0. Resolve the porting CLI
+
+```bash
+export SKILL_DIR="$HOME/.config/opencode/skills/porting-parity"
+export PORTING_BIN="$(sh "$SKILL_DIR/scripts/resolve.sh")"
+"$PORTING_BIN" capabilities
+```
+
+`native_discovery`, `typed_extraction`, `sqlite`, `typed_reconcile` and
+`process_verification` must be `true`. If the resolver cannot reach GitHub, a
+verified cached release binary is fine; the resolver still validates its
+checksums against the release manifest. The `Makefile` targets resolve the same
+binary when `PORTING_BIN` is unset.
+
 ## 1. Read where we are
 
 - `plans/parity.md` — start at the **Where we are** block. It names the current
-  focus, the ordered "Next up" list, per-phase status, and the last commit and
-  gate results. Do not re-derive state from git history. The ledger is fully
-  `ported`, so when Next up is down to tooling/verification items, take the next
-  parity phase from Next up item 1 ("audit queue"): pick an unswept area, diff it
-  against `vendor/rod`, and land one red-green commit.
-- `plans/inventory/go_port_inventory.tsv` — the per-symbol ledger (status +
-  `crystal_refs`). Use it to see what is left inside the current chunk:
+  focus, the ordered "Next up" list, last commit and gate results, and links the
+  detail pages under `plans/parity/`. Do not re-derive state from git history;
+  check its size (`wc -l -c plans/parity.md`) before reading, then follow only
+  the page needed for the task (`plans/parity/audit-playbook.md` for
+  recipes/gotchas, `baseline-and-tooling.md`, or the relevant
+  `plans/parity/phases/*.md` archive).
+- The live ledger is the SQLite store at `plans/project/` (gitignored);
+  `plans/inventory/go_baseline.json` is the committed seed and reviewable
+  export, and `porting.json` holds the roots and planning scope (mirrored in
+  `plans/inventory/go_scope.json`). Read the ledger through the CLI, never by
+  editing the export:
 
   ```bash
-  tail -n +2 plans/inventory/go_port_inventory.tsv | cut -f3 | sort | uniq -c
+  "$PORTING_BIN" inventory --config porting.json
+  "$PORTING_BIN" worklist --config porting.json --limit 20
   ```
 
-- `plans/inventory/go_false_positive_notes.md` — Go↔Crystal naming notes for
-  items discovery reports but the port already covers under another name.
+- `plans/parity/divergences.md` documents the accepted `intentional_divergence`
+  rows and upstream-skipped tests.
+
+Fresh clone only (the store is ignored in Git): `plans/porting_init.json` seeds
+the store from `plans/inventory/go_baseline.json`:
+
+```bash
+"$PORTING_BIN" initialize --config porting.json --request plans/porting_init.json
+```
 
 ## 2. Confirm the working tree
 
@@ -34,58 +60,76 @@ atomically. If the tree is dirty, finish or stash before starting.
 ## 3. Confirm a clean baseline
 
 ```bash
+make format
 make lint
 make test
+make porting-inventory
+make porting-audit
+make porting-reconcile
 ```
 
-Both must pass before changing anything. When parity manifests changed, also
-run:
+`make lint` and `make test` must pass before changing anything (`make test`
+takes ~2–3 minutes and borrows one pooled Chrome). `make porting-audit` must
+exit 0; compare `make porting-reconcile` status and diagnostics with the
+**Where we are** block. Recorded drift or pre-existing failures are the next
+work to address rather than something to ignore.
+
+After any ledger change, export the manifest for review:
 
 ```bash
-make check-go-port-inventory
-make check-go-source-parity
-make check-go-test-parity
+make porting-export
 ```
-
-These run tree-sitter discovery through the installed
-`cross-language-crystal-parity` skill's Chiasmus toolchain (the `Makefile` pins
-`PORT_PARSER=tree-sitter`, and `scripts/*.sh` forward to the skill). A first run
-on a cold cache downloads the verified toolchain; a tree-sitter failure must be
-fixed, never bypassed with `PORT_PARSER=regex`.
 
 ## 4. Pick the next feature
 
-Take the first unchecked item in the **Next up** list (or the next `[ ]` item in
-the current phase). For each feature:
+Take the first unchecked item in the **Next up** list (or the next prioritized
+unit from `worklist`/`plan`). For each feature:
 
 1. Read the upstream source under `vendor/rod` and the nearest upstream tests.
 2. Port the tests first (red → green); never weaken assertions.
-3. Satisfy the **Definition of done** in `AGENTS.md` (API, tests, gates,
-   inventory rows, `plans/parity.md` status + **Where we are** refresh,
+3. Record references/status with the CLI (`update` for `missing`,
+   `in_progress`, or `partial`; `complete` only with verification evidence when
+   completion is configured), then export the manifest.
+4. Satisfy the **Definition of done** in `AGENTS.md` (API, tests, gates,
+   ledger + export, `plans/parity.md` status + **Where we are** refresh,
    divergences).
-4. Commit atomically with the `port: ...` message format from `AGENTS.md`.
+5. Commit atomically with the `port: ...` message format from `AGENTS.md`.
 
 ## If the plan is split
 
-When `plans/parity.md` grows too large it is split into `plans/<area>.md` files.
-In that case every split file is linked from `plans/parity.md`, and
-`plans/parity.md` marks each file complete/in-progress and names the file being
-worked on plus the next file/phase to start.
+Keep `plans/parity.md` within **200 lines / 16,000 UTF-8 bytes**. It is the live
+entrypoint: handoff, next feature, gate counts and links only. Detailed
+checklists, references and history live in linked pages under `plans/parity/`
+(active references plus archived snapshots; each page is marked complete /
+in-progress / archived, and the entrypoint names the file/feature being worked
+on next). Read only the linked page needed for the current feature; never append
+long completed-feature narratives back into the entrypoint, and never truncate
+history to meet the budget — move it to a linked page and rebase relative
+links/anchors. Check the budget with `wc -l -c plans/parity.md`.
 
 ## Environment notes
 
 - Upstream is pinned at `vendor/rod` commit `d38c753`; upstream has no release
-  tags.
-- Parity discovery is tree-sitter, pinned with `PORT_PARSER=tree-sitter` in the
-  `Makefile` and run through the installed `cross-language-crystal-parity`
-  skill's verified Chiasmus toolchain. `scripts/*.sh` forward to that skill (no
-  copied implementation); set `PARITY_SKILL_DIR` if the install moves. The
-  curated ledger is never regenerated in place — see AGENTS.md > Parity tooling.
+  tags. `plans/inventory/go_port_inventory.tsv` is the frozen pre-adoption TSV
+  ledger retained as provenance; the adoption report and identity map are
+  `plans/inventory/go_import_report.json` and
+  `plans/inventory/go_import_map.json` (strict migration complete: 5901/5901
+  legacy rows transferred, 4 resolved by the reviewed map; inputs hashed in the
+  report). The current ledger is the Porting store, not the TSV.
+- Parity runs through the installed `porting-parity` skill and the versioned
+  `porting` CLI described in `AGENTS.md` > Parity tooling. `scripts/` holds only
+  repo-specific helpers (`check_generate_crystal.sh`, `stress_live_specs.sh`);
+  never copy parity logic into the repository.
 - Live specs borrow one pooled Chrome (`spec/support/live_browser_pool.cr`), so
   `make test` launches a handful of browsers instead of one per example and
   removes their profiles on exit. `ROD_POOL_STATS=1 make test` prints the launch
   count; `ROD_CHROME_BIN` overrides the Chrome path. No spec may hide behind
   `ROD_REAL_BROWSER` (`spec/live_spec_gating_parity_spec.cr` enforces that).
+- The checkout is on exFAT, which surfaces AppleDouble `._*` sidecars. The
+  `Makefile` strips them from `src`, `spec`, `examples` and `bin` before
+  `format`, `lint` and `test`; `.gitignore` ignores `._*`. If a git pack
+  operation prints `non-monotonic index .../._pack-*.idx`, delete the sidecars
+  with `find .git -name '._*' -delete`.
 - Crystal caches belong in `.crystal-cache/` (git-ignored):
 
   ```bash

@@ -15,9 +15,10 @@ Rules that follow from that:
 - `must_*` and `!` aliases map one-to-one (`page!` → `must_page`,
   `element!` → `must_element`).
 
-For parity tracking and validation, use the curated plan in `plans/parity.md`
-and the manifests under `plans/inventory/` with the helper scripts in
-`scripts/`.
+For parity tracking and validation, use the curated plan in `plans/parity.md`,
+the Porting SQLite ledger (`plans/project/`, gitignored) and its reviewable
+export `plans/inventory/go_baseline.json`. The CLI is resolved through the
+installed `porting-parity` skill (see `AGENTS.md` > Parity tooling).
 
 ## Project structure
 
@@ -30,8 +31,12 @@ and the manifests under `plans/inventory/` with the helper scripts in
 - `spec/support/` — spec harness code (the pooled live browser; see
   [testing.md](testing.md))
 - `vendor/rod/` — upstream Go source (reference only)
-- `plans/` — parity plan and generated/curated inventories
-- `scripts/` — inventory generation and parity check tooling
+- `plans/` — parity plan (`plans/parity.md` + linked `plans/parity/` pages),
+  Porting config/export (`porting.json`, `plans/inventory/go_baseline.json`),
+  generated reconcile snapshots (`plans/generated/parity/go/`) and gitignored
+  SQLite store (`plans/project/`)
+- `scripts/` — repo-specific helpers (`check_generate_crystal.sh`,
+  `stress_live_specs.sh`); parity logic lives in the installed skill
 - `examples/` — runnable examples, including end-to-end browser checks
 - `temp/` — git-ignored scratch space (`make clean` empties it)
 
@@ -69,31 +74,31 @@ Build just one with `make example EXAMPLE=compare-chromedp/click`, and run it
 from `temp/examples/compare-chromedp/click/main`. A first full build takes a few
 minutes; `make check-examples` is the fast, timestamp-independent typecheck.
 
-Parity gates (tree-sitter discovery through the installed
-`cross-language-crystal-parity` skill; `scripts/*.sh` are forwarding wrappers):
+Parity runs through the installed `porting-parity` skill and versioned `porting`
+CLI (see `AGENTS.md` > Parity tooling for resolver and capabilities):
 
 ```bash
-make check-go-port-inventory
-make check-go-source-parity
-make check-go-test-parity
+export SKILL_DIR="$HOME/.config/opencode/skills/porting-parity"
+export PORTING_BIN="$(sh "$SKILL_DIR/scripts/resolve.sh")"
+make porting-inventory
+make porting-audit
+make porting-reconcile
 ```
 
-`make` pins `PORT_PARSER=tree-sitter`; the first run resolves the skill's
-verified Chiasmus toolchain into `~/.cache/chiasmus/toolchains` (override the
-skill location with `PARITY_SKILL_DIR` if it moves). The source/test parity
-files are disposable discovery snapshots: the canonical generators write
-baseline rows (`status=missing`, refs `-`) and overwrite in place, which is why
-the Makefile passes `PORT_FORCE_OVERWRITE=1`:
+The live ledger is the SQLite store `plans/project/` (gitignored);
+`plans/inventory/go_baseline.json` is its seed and reviewable export. After a
+ledger change run `make porting-export`. On a fresh clone seed the store once
+from `plans/porting_init.json`:
 
 ```bash
-make generate-go-source-parity
-make generate-go-test-parity
+"$PORTING_BIN" initialize --config porting.json --request plans/porting_init.json
 ```
 
-Never regenerate `go_port_inventory.tsv` in place: it is the hand-curated
-ledger. `make generate-go-port-inventory` writes a candidate to
-`temp/go_port_inventory.candidate.tsv`; a re-base matches identity (file + name)
-and carries `status`/`crystal_refs`/`notes` over by hand.
+`plans/inventory/go_port_inventory.tsv` is the frozen pre-adoption ledger kept
+as provenance; the reviewed import report and identity map are
+`plans/inventory/go_import_report.json` and
+`plans/inventory/go_import_map.json`. Do not edit the exported JSON manifest by
+hand; change the store through the CLI. Never copy parity logic into this repo.
 
 Live browser checks need a local Chrome/Chromium binary. The suite borrows one
 pooled Chrome (`spec/support/live_browser_pool.cr`), so a full `make test` run
@@ -110,9 +115,13 @@ CRYSTAL_CACHE_DIR=$PWD/.crystal-cache crystal run \
 
 ## Work tracking
 
-There is no external issue tracker. `plans/parity.md` is the work queue: its
-**Where we are** block names the current focus and the ordered "Next up" list,
-and per-symbol status lives in `plans/inventory/go_port_inventory.tsv`. See
+There is no external issue tracker. `plans/parity.md` is the work queue and live
+entrypoint (kept within 200 lines / 16,000 bytes): its **Where we are** block
+names the current focus and the ordered "Next up" list, and it links detail pages
+under `plans/parity/` (active references such as `audit-playbook.md`,
+`baseline-and-tooling.md`, `divergences.md`, plus archived phase snapshots).
+Per-symbol status lives in the Porting SQLite store (`plans/project/`, ignored)
+and its export `plans/inventory/go_baseline.json`. See
 [resuming.md](resuming.md) for the full resume checklist and `AGENTS.md` for
 the definition of done.
 

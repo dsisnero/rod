@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "mappings": {
+    "must.go::method::Pool[T].MustGet": "must.go::method::Pool.MustGet",
+    "utils.go::method::Pool[T].Cleanup": "utils.go::method::Pool.Cleanup",
+    "utils.go::method::Pool[T].Get": "utils.go::method::Pool.Get",
+    "utils.go::method::Pool[T].Put": "utils.go::method::Pool.Put"
+  }
+}

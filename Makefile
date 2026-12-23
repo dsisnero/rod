@@ -1,19 +1,15 @@
 .PHONY: install update format lint test check-examples examples example clean generate generate-crystal generate-crystal-scratch generate-go-ref build-pdlgen-crystal build-pdlgen-go \
-	check-generate-crystal check-go-port-inventory check-go-source-parity check-go-test-parity \
-	generate-go-port-inventory generate-go-source-parity generate-go-test-parity
+	check-generate-crystal porting-inventory porting-audit porting-reconcile porting-export \
+	porting-worklist porting-init porting-baseline strip-sidecars
 
-GO_PORT_SOURCE_DIR ?= vendor/rod
-
-# Parity discovery/checks live in the installed cross-language-crystal-parity
-# skill; `scripts/*.sh` are forwarding wrappers (see AGENTS.md > Parity tooling).
-# Tree-sitter is authoritative for the curated ledger and is resolved through
-# the skill's verified Chiasmus toolchain (~/.cache/chiasmus/toolchains). Pin it
-# so a machine without the toolchain fails loudly instead of silently using
-# regex; override with `make ... PORT_PARSER=regex` only for triage.
-PARITY_SKILL_DIR ?= /Users/dominic/.config/opencode/skills/cross-language-crystal-parity
-export PARITY_SKILL_DIR
-PORT_PARSER ?= tree-sitter
-export PORT_PARSER
+# Parity runs through the porting-parity skill and its versioned CLI. Resolve
+# the verified binary with the skill's resolver unless PORTING_BIN is set.
+PORTING_SKILL_DIR ?= $(HOME)/.config/opencode/skills/porting-parity
+define run_porting
+	@bin="$(PORTING_BIN)"; \
+	if [ -z "$$bin" ]; then bin="$$(sh "$(PORTING_SKILL_DIR)/scripts/resolve.sh")"; fi; \
+	"$$bin" $(1)
+endef
 
 # Pin the Crystal compiler cache to this workspace. Crystal writes one
 # `crystal-run-<program>.tmp` per program name into the cache directory, so with
@@ -37,17 +33,23 @@ install:
 update:
 	shards update
 
+# exFAT/network checkouts surface AppleDouble `._*` sidecars; a `._foo_spec.cr`
+# sidecar can break formatter/linter/test discovery, so strip them before the
+# local gates.
+strip-sidecars:
+	-find src spec examples bin -name '._*' -delete
+
 # Formatter gate runs on explicit roots: generated scratch trees live under
 # temp/ (see docs/generation.md), which `crystal tool format` would otherwise
 # descend into and fail on.
-format:
+format: strip-sidecars
 	crystal tool format --check src spec examples bin
 
-lint:
+lint: strip-sidecars
 	ameba --fix
 	ameba
 
-test:
+test: strip-sidecars
 	crystal spec spec
 
 # Gate: every example must at least compile. Examples are not part of
@@ -115,28 +117,30 @@ $(foreach e,$(EXAMPLE_ENTRY),$(eval $(call EXAMPLE_RULE,$(e))))
 check-generate-crystal:
 	./scripts/check_generate_crystal.sh .
 
-check-go-port-inventory:
-	./scripts/check_go_port_inventory.sh . plans/inventory/go_port_inventory.tsv $(GO_PORT_SOURCE_DIR)
+# Porting SQLite workflow: `plans/project/` is the live ledger (gitignored),
+# `plans/inventory/go_baseline.json` is the seed/reviewable export, and the
+# planning scope is inline in `porting.json` (mirrored in go_scope.json).
+porting-inventory:
+	$(call run_porting,inventory --config porting.json)
 
-check-go-source-parity:
-	./scripts/check_go_source_parity.sh . plans/inventory/go_source_parity.tsv $(GO_PORT_SOURCE_DIR)
+porting-audit:
+	$(call run_porting,audit --config porting.json --language go --include-tests)
 
-check-go-test-parity:
-	./scripts/check_go_test_parity.sh . plans/inventory/go_test_parity.tsv $(GO_PORT_SOURCE_DIR)
+porting-reconcile:
+	$(call run_porting,reconcile --typed --config porting.json --source-language go --include-tests --target-include src)
 
-# Candidate only: the curated ledger is re-based by hand (identity = file +
-# name, status/refs/notes carried over), never regenerated in place. The
-# canonical generator refuses to overwrite a live ledger for the same reason.
-generate-go-port-inventory:
-	./scripts/generate_go_port_inventory.sh . temp/go_port_inventory.candidate.tsv $(GO_PORT_SOURCE_DIR)
+porting-export:
+	$(call run_porting,export --config porting.json --out plans/inventory/go_baseline.json)
 
-# Disposable discovery snapshots: the canonical generator writes baseline rows
-# (status=missing, refs=-). Curated status lives in go_port_inventory.tsv.
-generate-go-source-parity:
-	PORT_FORCE_OVERWRITE=1 ./scripts/generate_go_source_parity_manifest.sh . plans/inventory/go_source_parity.tsv $(GO_PORT_SOURCE_DIR)
+porting-worklist:
+	$(call run_porting,worklist --config porting.json --limit 20)
 
-generate-go-test-parity:
-	PORT_FORCE_OVERWRITE=1 ./scripts/generate_go_test_parity_manifest.sh . plans/inventory/go_test_parity.tsv $(GO_PORT_SOURCE_DIR)
+porting-init:
+	$(call run_porting,initialize --config porting.json --request plans/porting_init.json)
+
+# Fresh discovery baseline only; never overwrite the live export with it.
+porting-baseline:
+	$(call run_porting,baseline --config porting.json --language go --include-tests --out temp/go_baseline.discovery.json)
 
 clean:
 	rm -rf ./temp/*

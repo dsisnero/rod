@@ -64,17 +64,18 @@ below describe the Crystal port, not upstream changes.
 
 ### Changed
 
-- Parity tooling now runs the installed `cross-language-crystal-parity` skill
-  instead of a copied snapshot: `scripts/*.sh` are forwarding wrappers and the
-  `Makefile` pins `PORT_PARSER=tree-sitter` through the skill's verified Chiasmus
-  toolchain. The curated ledger and both parity snapshots were re-based from the
-  regex id vocabulary to the native labels (`struct`→`class`, `func`→`function`,
-  `type`→`interface`); 9 template/string artifacts were dropped and the 233
-  unexported helpers tree-sitter discovers are `intentional_divergence`
-  (`utils.go::NewPool` is `ported`). The checker now validates every
-  `crystal_refs` file, which also fixed 207 stale `src/rod/lib/*` refs and 4
-  `N/A` cells. `make generate-go-port-inventory` now writes a candidate under
-  `temp/`; the curated ledger is re-based by hand, never regenerated in place.
+- Parity inventory moved to the [`porting-parity` skill](https://github.com/dsisnero/porting/tree/main/skills/porting-parity)
+  and the versioned `porting` CLI: the live ledger is the SQLite store
+  `plans/project/` (gitignored), `plans/inventory/go_baseline.json` is the seed
+  and reviewable export, and `plans/parity_rules.yml` holds normalization rules.
+  Strict legacy import transferred all 5901 TSV decisions (5897 automatically,
+  4 `Pool[T]` generic methods via the reviewed `plans/inventory/go_import_map.json`),
+  and 248 rows gained `plans/parity/divergences.md` documentation references so
+  `audit --include-tests` is clean. Old TSV wrapper scripts and disposable
+  snapshots were retired; `plans/parity.md` was split into its live entrypoint
+  (under 200 lines / 16,000 bytes) plus linked pages under `plans/parity/`, and
+  `make porting-inventory` / `porting-audit` / `porting-reconcile` /
+  `porting-export` / `porting-init` / `porting-worklist` were added.
 - `examples/` call the browser/page/element DSL through the `!` aliases now
   (`connect!`, `page!`, `element!`, `click!`, `text!`, …) instead of the explicit
   `must_*` names, matching the style the README advertises. Behavior is

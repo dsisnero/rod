@@ -95,23 +95,32 @@ active, a full `make test` can fail `spec/launcher_launch_parity_spec.cr:18`,
 `spec/live_browser_parity_spec.cr:1457` (the hijack example), `:1464` and
 `spec/live_browser_pool_spec.cr:144` on a pristine tree. Each passes in
 isolation; the canonical list and the leftover-browser cleanup are in
-`plans/parity.md`'s Gotchas.
+`plans/parity/audit-playbook.md`'s Gotchas.
 
-## Parity manifests
-
-```bash
-make check-go-port-inventory
-make check-go-source-parity
-make check-go-test-parity
-```
-
-The same checks can be run directly:
+## Parity gates
 
 ```bash
-./scripts/check_go_port_inventory.sh . plans/inventory/go_port_inventory.tsv vendor/rod
-./scripts/check_go_source_parity.sh . plans/inventory/go_source_parity.tsv vendor/rod
-./scripts/check_go_test_parity.sh . plans/inventory/go_test_parity.tsv vendor/rod
+export SKILL_DIR="$HOME/.config/opencode/skills/porting-parity"
+export PORTING_BIN="$(sh "$SKILL_DIR/scripts/resolve.sh")"
+make porting-inventory
+make porting-audit
+make porting-reconcile
 ```
+
+`make porting-audit` compares the Porting SQLite ledger (`plans/project/`) with
+discovery and validates every reference path; `make porting-reconcile` writes
+the typed Go→Crystal report under `plans/generated/parity/go/`. The same
+commands work directly:
+
+```bash
+"$PORTING_BIN" inventory --config porting.json
+"$PORTING_BIN" audit --config porting.json --language go --include-tests
+"$PORTING_BIN" reconcile --typed --config porting.json --source-language go --include-tests --target-include src
+```
+
+After a ledger change, run `make porting-export` to refresh
+`plans/inventory/go_baseline.json`. The legacy TSV ledger is retained only as
+provenance (see `AGENTS.md` > Parity tooling).
 
 ## Porting Go tests to Crystal specs
 
