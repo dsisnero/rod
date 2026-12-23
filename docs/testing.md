@@ -8,7 +8,11 @@ Run all of these before committing:
 make format   # crystal tool format --check src spec examples bin
 make lint     # ameba --fix, then ameba
 make test     # crystal spec spec
+make check-examples  # compile every example (see docs/development.md)
 ```
+
+Add the Porting gates from [Parity gates](#parity-gates) when the change touches
+`plans/inventory/go_baseline.json` or source files tracked by the ledger.
 
 `make test` runs this workspace's `spec/` directory and pins
 `CRYSTAL_CACHE_DIR` to the git-ignored `.crystal-cache/` (see the Makefile): the
@@ -23,6 +27,9 @@ active.
 
 ```bash
 crystal spec spec/must_bang_alias_spec.cr
+crystal spec spec/must_page_parity_spec.cr
+crystal spec spec/default_logger_parity_spec.cr
+crystal spec spec/input_trace_parity_spec.cr
 crystal spec spec/browser_wait_download_parity_spec.cr
 crystal spec spec/page_query_api_parity_spec.cr
 crystal spec spec/page_settings_parity_spec.cr

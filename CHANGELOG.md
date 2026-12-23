@@ -34,9 +34,6 @@ below describe the Crystal port, not upstream changes.
 - `CHANGELOG.md`, and docs for the pooled harness, launcher/manager lifecycle and
   shared JS-context state (`docs/testing.md`, `docs/architecture.md`,
   `docs/development.md`, `docs/resuming.md`).
-
-### Added
-
 - `make check-examples`: compiles every file under `examples/` with
   `crystal build --no-codegen`. `make test` never loads them and `make format`
   only parses them, so seven examples had silently stopped compiling while still
@@ -64,6 +61,15 @@ below describe the Crystal port, not upstream changes.
 
 ### Changed
 
+- Documentation refresh: `README.md` now summarizes the feature set from the
+  upstream README (contexts, auto-waiting, tracing/monitor, browser management,
+  helpers, events, iframes/shadow DOM, leakless cleanup), documents `must_page`
+  URL joins, tracing/logging and the example suite, and links every docs page,
+  plan page, changelog, agent entrypoint and the upstream README. Architecture,
+  coding guidelines, development, testing, resuming, PR workflow, generation
+  snippets and `plans/parity.md` now reflect the current trace/logger behavior,
+  the latest-main upstream pin (`d38c753`, newer than tag `v0.116.2`), current
+  gates and targeted specs.
 - Default browser logging now renders go's `DefaultLogger` shape:
   `2026/11/23 04:34:41 [rod] <message>` via a small `Log::Backend` writing to
   stdout (`utils.go:67`); custom Crystal `Log.setup` backends for `rod` are

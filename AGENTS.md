@@ -8,9 +8,10 @@
 > state from git history.
 
 Crystal port of [go-rod/rod](https://github.com/go-rod/rod) (Go), a high-level
-browser automation library, vendored at `vendor/rod` (commit `d38c753`; upstream
-has no release tags). The upstream Go code is the source of truth: all logic
-must match Go, differing only in Crystal idioms and libraries.
+browser automation library, vendored at `vendor/rod` (commit `d38c753`,
+2026-08-11, latest upstream `main`; upstream's newest tag `v0.116.2` is older).
+The upstream Go code is the source of truth: all logic must match Go, differing
+only in Crystal idioms and libraries.
 
 ## Commands
 

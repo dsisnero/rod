@@ -120,6 +120,9 @@ build-pdlgen-go:
 
 generate-crystal: build-pdlgen-crystal
 	./bin/pdlgen-crystal $(strip $(CDP_PROTOCOL_ARGS)) --out src/cdp
+	-find src/cdp -name '._*' -delete
+	-find src/cdp -mindepth 1 -type d -empty -delete
+	crystal tool format src/cdp
 
 generate-crystal-scratch: build-pdlgen-crystal
 	rm -rf temp/cdp_generated
@@ -264,6 +267,8 @@ When updating protocol definitions:
 
 ## See Also
 
+- [README](../README.md) — project overview and examples
+- [Development](development.md) — project layout and local workflow
 - [Chromium Protocol Documentation](https://chromedevtools.github.io/devtools-protocol/)
 - [cdproto-gen (Go pdlgen)](https://github.com/chromedp/cdproto-gen)
 - [rod protocol generator sources](https://github.com/go-rod/rod/tree/main/lib/proto/generate)

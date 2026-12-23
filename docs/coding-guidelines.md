@@ -12,6 +12,13 @@
   (`page.element!("…").click!`); specs keep the explicit `must_*` spelling so a
   failure points at the helper under test.
 - For query methods, make timeout/cancellation behavior explicit and tested.
+- Keep trace spans where go defers them and match go's trace/log wording and
+  formatting (`[wait]` labels, `%v` slice text, `%.2f` numbers). The default
+  browser logger writes go's `DefaultLogger` shape
+  (`<date> <time> [rod] <message>`) to stdout while preserving custom
+  `Log.setup("rod", ...)` backends.
+- Preserve go's variadic argument semantics where the port matches an upstream
+  signature, for example `Browser#must_page(*url)` joins URL parts with `/`.
 - `<-ch` in Go is an immediately-ready branch once `ch` is *closed*, and the
   receive just returns. Crystal's `Channel#receive` raises `Channel::ClosedError`
   instead, so any channel that can be closed (a context's `done`, a subscription

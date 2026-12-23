@@ -38,14 +38,46 @@ iframe element is rebuilt on the page that owns it (`element_from_object` on
 `@element.page`) and why `Element#shadow_root` hands the receiver's context to
 the returned element.
 
-## Tracing
+## Tracing and default logging
 
 `Browser#trace(true)` logs a `[type] message page` span per operation, mirroring
 go's `tryTrace`/`tryTraceQuery`/`tryTraceReq` sites (`vendor/rod/dev_helpers.go`).
-The span belongs to the method go defers it in: the `Element#wait_*` helpers trace
-after `wait_visible`, the page waits trace at helper entry, and `WaitOpen`/
-`WaitNavigation` trace inside the closure they return. When adding a traced
-operation, check where upstream puts the `defer` instead of guessing.
+Trace labels stay bracketed (`[wait]`, `[input]`, `[query]`, ...) because go's
+`TraceType.String()` returns `[%s]` (`dev_helpers.go:26-28`).
+
+Span placement follows the method go defers it in:
+
+- `Element#click`/`#tap` trace only after their hover/enabled/interactable
+  preconditions; `SelectText`/`SelectAllText`/`Select` focus before tracing and
+  slow motion; `InputTime`/`InputColor` run focus/enabled/writable checks before
+  tracing.
+- `Element#set_files` formats paths as `[a b]` like go's `%v` and
+  `Mouse#scroll` formats offsets with `%.2f` under the mouse lock
+  (`input.go:288-321`).
+- The `Element#wait_*` helpers trace after `wait_visible`, the page waits trace
+  at helper entry, and `WaitOpen`/`WaitNavigation` trace inside the closure they
+  return.
+
+The default browser logger matches go's
+`DefaultLogger = log.New(os.Stdout, "[rod] ", log.LstdFlags)` (`utils.go:67`):
+`Rod::Util::Defaults::LoggerBackend` writes
+`<YYYY/MM/DD> <HH:MM:SS> [rod] <message>` to stdout. A custom `Log.setup("rod",
+...)` backend is preserved, and `browser.logger(...)` accepts either a Crystal
+`Log` or a `Rod::Util::Utils::Log` callback.
+
+`Browser#serve_monitor` serves the pages/screenshot monitor; `Page#overlay`,
+`Page#expose_helpers` and the trace overlays use `lib/js` helpers through the
+page context. When adding a traced operation, check where upstream puts the
+`defer` and match its formatting instead of guessing.
+
+## Public API details worth remembering
+
+- `Browser#must_page` accepts go's variadic URL list and joins parts with `/`
+  (`must.go:69-73`), so both `must_page("https://host", "path")` and
+  `page!("https://host", "path")` target `https://host/path`.
+- `Browser#page(opts : Cdp::Target::CreateTarget)` forwards every
+  `Target.createTarget` option and the browser context; the target is created
+  at `about:blank` and navigated afterwards when the URL is non-empty.
 
 ## Launcher and manager lifecycle
 

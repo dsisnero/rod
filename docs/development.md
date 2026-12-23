@@ -4,7 +4,8 @@
 
 This repository is a Crystal port of
 [go-rod/rod](https://github.com/go-rod/rod). The Go source is vendored at
-`vendor/rod` and pinned at commit `d38c753` (upstream has no release tags).
+`vendor/rod` and pinned at commit `d38c753` (2026-08-11, latest upstream
+`main`; upstream's newest tag `v0.116.2` is older).
 
 Rules that follow from that:
 

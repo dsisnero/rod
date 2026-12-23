@@ -69,7 +69,7 @@ make porting-reconcile
 ```
 
 `make lint` and `make test` must pass before changing anything (`make test`
-takes ~2–3 minutes and borrows one pooled Chrome). `make porting-audit` must
+takes several minutes and borrows one pooled Chrome). `make porting-audit` must
 exit 0; compare `make porting-reconcile` status and diagnostics with the
 **Where we are** block. Recorded drift or pre-existing failures are the next
 work to address rather than something to ignore.
@@ -109,8 +109,9 @@ links/anchors. Check the budget with `wc -l -c plans/parity.md`.
 
 ## Environment notes
 
-- Upstream is pinned at `vendor/rod` commit `d38c753`; upstream has no release
-  tags. `plans/inventory/go_port_inventory.tsv` is the frozen pre-adoption TSV
+- Upstream is pinned at `vendor/rod` commit `d38c753` (2026-08-11, latest
+  upstream `main`; newest upstream tag `v0.116.2` is older).
+  `plans/inventory/go_port_inventory.tsv` is the frozen pre-adoption TSV
   ledger retained as provenance; the adoption report and identity map are
   `plans/inventory/go_import_report.json` and
   `plans/inventory/go_import_map.json` (strict migration complete: 5901/5901

@@ -1,6 +1,6 @@
 # Go → Crystal Parity Plan
 
-**Source of truth**: `vendor/rod` (go-rod) at `d38c753`
+**Source of truth**: `vendor/rod` (go-rod) at `d38c753` (latest upstream `main`, 2026-08-11)
 **Target**: Crystal port under `src/`, specs under `spec/`
 **Language**: `go` · **Ledger**: Porting SQLite store `plans/project/` (export `plans/inventory/go_baseline.json`)
 **Last evaluated**: 2026-12-23
