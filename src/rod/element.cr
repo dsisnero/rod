@@ -151,10 +151,10 @@ module Rod
     # Before the action, it will try to scroll to the element, hover the mouse over it,
     # wait until the it's interactable and enabled.
     def click(button : String = "left", click_count : Int32 = 1) : Nil
+      hover
+      wait_enabled
       cleanup = try_trace(Rod::TraceTypeInput, "#{button} click")
       begin
-        hover
-        wait_enabled
         @page.context(@ctx).mouse.click(button, click_count)
       ensure
         cleanup.call
@@ -164,11 +164,11 @@ module Rod
     # Tap will scroll to the element and tap it.
     # Before the action, it will try to scroll to the element and wait until it's interactable and enabled.
     def tap : Nil
+      scroll_into_view
+      wait_enabled
+      pt = wait_interactable
       cleanup = try_trace(Rod::TraceTypeInput, "tap")
       begin
-        scroll_into_view
-        wait_enabled
-        pt = wait_interactable
         @page.context(@ctx).touch.tap(pt.x, pt.y)
       ensure
         cleanup.call
@@ -192,11 +192,11 @@ module Rod
     # SelectText selects the text that matches the regular expression.
     # Before the action, it will try to scroll to the element and focus on it.
     def select_text(regex : String) : Nil
+      focus
       cleanup = try_trace(Rod::TraceTypeInput, "select text: #{regex}")
       @page.browser.try_slow_motion
 
       begin
-        focus
         # go evaluates the shared helper as a user gesture (`element.go:228-239`):
         # `function(e){e=this.value.match(new RegExp(e));e&&this.setSelectionRange(...)}`.
         evaluate(@page.eval_helper(Rod::JS::SELECT_TEXT, regex).by_user)
@@ -208,11 +208,11 @@ module Rod
     # SelectAllText selects all text
     # Before the action, it will try to scroll to the element and focus on it.
     def select_all_text : Nil
+      focus
       cleanup = try_trace(Rod::TraceTypeInput, "select all text")
       @page.browser.try_slow_motion
 
       begin
-        focus
         # A document range cannot select `<input>`/`<textarea>` contents, which
         # keep their selection in `selectionStart`/`selectionEnd`. go evaluates
         # `js.SelectAllText` (`function(){this.select()}`) as a user gesture
@@ -231,12 +231,12 @@ module Rod
     # InputTime focuses on the element and inputs time to it.
     # Before the action, it will scroll to the element, wait until it's visible, enabled and writable.
     def input_time(t : Time) : Nil
+      focus
+      wait_enabled
+      wait_writable
       cleanup = try_trace(Rod::TraceTypeInput, "input #{t}")
 
       begin
-        focus
-        wait_enabled
-        wait_writable
         # go evaluates the shared helper as a user gesture
         # (`el.Evaluate(evalHelper(js.InputTime, t.UnixNano()/1e6).ByUser())`,
         # `element.go:294-304`); the helper dispatches input/change through
@@ -250,12 +250,12 @@ module Rod
     # InputColor focuses on the element and inputs color to it.
     # Before the action, it will scroll to the element, wait until it's visible, enabled and writable.
     def input_color(color : String) : Nil
+      focus
+      wait_enabled
+      wait_writable
       cleanup = try_trace(Rod::TraceTypeInput, "input #{color}")
 
       begin
-        focus
-        wait_enabled
-        wait_writable
         # go evaluates the shared helper, without a user gesture
         # (`el.Evaluate(evalHelper(js.InputColor, color))`, `element.go:315-327`).
         evaluate(@page.eval_helper(Rod::JS::INPUT_COLOR, color))
@@ -534,7 +534,9 @@ module Rod
     # ameba:disable Naming/AccessorMethodName
     def set_files(paths : Array(String)) : Nil
       abs_paths = ::Rod::Util::Utils.absolute_paths(paths)
-      cleanup = try_trace(Rod::TraceTypeInput, "set files: #{abs_paths}")
+      # go's `fmt.Sprintf("set files: %v", absPaths)` formats the slice as
+      # `[a b]` (`element.go:410-420`).
+      cleanup = try_trace(Rod::TraceTypeInput, "set files: [#{abs_paths.join(" ")}]")
       @page.browser.try_slow_motion
 
       begin
@@ -549,11 +551,11 @@ module Rod
 
     # Select selects/deselects options in a <select> element.
     def select(selectors : Array(String), selected : Bool = true, t : String = SelectorType::Text) : Nil
+      focus
       cleanup = try_trace(Rod::TraceTypeInput, %(select "#{selectors.join("; ")}"))
       @page.browser.try_slow_motion
 
       begin
-        focus
         res = evaluate(@page.eval_helper(Rod::JS::SELECT, selectors, selected, t).by_user)
         unless res.value.try(&.as_bool?) == true
           raise NotFoundError.new("Element not found")

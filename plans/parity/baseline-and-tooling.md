@@ -10,11 +10,11 @@
 |---|---|
 | Porting ledger rows | 7083 rows: 5603 `ported` + 54 `skipped` + 244 `intentional_divergence` + 1182 `missing` (test-file helper declarations newly discovered by the Porting CLI; the legacy ledger tracked 5901 rows) |
 | Porting CLI | `v0.1.6` verified via the installed `porting-parity` resolver; capabilities: `native_discovery`, `typed_extraction`, `sqlite`, `typed_reconcile`, `process_backend`, `process_verification` all true; protocol v1 |
-| Porting store | `plans/project/` (gitignored), project `f2be118b12f933eb048ad1aaf17d0b61`, revision 3 |
+| Porting store | `plans/project/` (gitignored), project `f2be118b12f933eb048ad1aaf17d0b61`, revision 12 |
 | Export / seed | `plans/inventory/go_baseline.json` (7083 rows); planning scope inline in `porting.json`, mirrored in `plans/inventory/go_scope.json` |
 | Audit (`--include-tests`) | PASS: 7083 rows, 7083 discovered, 0 missing, 0 stale, 0 errors, 0 warnings |
 | Typed reconcile (`--include-tests`, `--target-include src`) | status `analyzed`, 7083 mappings, 3392 surfaces, 0 diagnostics; mapping coverage: 661 matched, 1472 ambiguous, 4950 unmapped_source; one warning (205 test-provider reports failed/skipped) |
-| Crystal specs | 109 files, 761 examples, 0 failures (2026-11-23, Chromium `158.0.8127.37`) |
+| Crystal specs | 113 files, 773 examples, 0 failures (2026-12-23, Chromium `158.0.8127.37`) |
 
 The port is at **functional parity** for all exported Go APIs and all Go tests.
 

@@ -3841,7 +3841,7 @@
       },
       "decision": {
         "recorded_status": "ported",
-        "notes": "element API parity covered; runs in the element's context like go's `el.page.Context(el.ctx)` (element.go:88-734)"
+        "notes": "element API parity covered; runs in the element's context like go's `el.page.Context(el.ctx)` (element.go:88-734); input trace span starts after Hover/WaitEnabled like go element.go:100-119"
       },
       "references": [
         {
@@ -3867,6 +3867,11 @@
         {
           "role": "implementation",
           "locator": "spec/live_browser_parity_spec.cr",
+          "scheme": "path"
+        },
+        {
+          "role": "test",
+          "locator": "spec/input_trace_parity_spec.cr",
           "scheme": "path"
         }
       ]
@@ -4313,7 +4318,7 @@
       },
       "decision": {
         "recorded_status": "ported",
-        "notes": "evaluates the shared js.InputColor helper without a user gesture (Phase 61)"
+        "notes": "evaluates the shared js.InputColor helper without a user gesture (Phase 61); focus/wait_enabled/wait_writable precede input trace span like go element.go:306-327"
       },
       "references": [
         {
@@ -4329,6 +4334,11 @@
         {
           "role": "implementation",
           "locator": "spec/element_input_parity_spec.cr",
+          "scheme": "path"
+        },
+        {
+          "role": "test",
+          "locator": "spec/input_trace_parity_spec.cr",
           "scheme": "path"
         }
       ]
@@ -4341,7 +4351,7 @@
       },
       "decision": {
         "recorded_status": "ported",
-        "notes": "evaluates the shared js.InputTime helper as a user gesture (Phase 61)"
+        "notes": "evaluates the shared js.InputTime helper as a user gesture (Phase 61); focus/wait_enabled/wait_writable precede input trace span like go element.go:288-304"
       },
       "references": [
         {
@@ -4357,6 +4367,11 @@
         {
           "role": "implementation",
           "locator": "spec/element_input_parity_spec.cr",
+          "scheme": "path"
+        },
+        {
+          "role": "test",
+          "locator": "spec/input_trace_parity_spec.cr",
           "scheme": "path"
         }
       ]
@@ -4732,7 +4747,7 @@
       },
       "decision": {
         "recorded_status": "ported",
-        "notes": "element API parity covered"
+        "notes": "element API parity covered; focus precedes input trace span and slow motion like go element.go:330-351"
       },
       "references": [
         {
@@ -4753,6 +4768,11 @@
         {
           "role": "implementation",
           "locator": "spec/live_browser_parity_spec.cr",
+          "scheme": "path"
+        },
+        {
+          "role": "test",
+          "locator": "spec/input_trace_parity_spec.cr",
           "scheme": "path"
         }
       ]
@@ -4765,7 +4785,7 @@
       },
       "decision": {
         "recorded_status": "ported",
-        "notes": "evaluates go's js.SelectAllText as a user gesture so input/textarea contents are selected (element.go:241-254)"
+        "notes": "evaluates go's js.SelectAllText as a user gesture so input/textarea contents are selected (element.go:241-254); focus precedes input trace span and slow motion like go element.go:241-254"
       },
       "references": [
         {
@@ -4791,6 +4811,11 @@
         {
           "role": "implementation",
           "locator": "spec/element_select_all_text_parity_spec.cr",
+          "scheme": "path"
+        },
+        {
+          "role": "test",
+          "locator": "spec/input_trace_parity_spec.cr",
           "scheme": "path"
         }
       ]
@@ -4803,7 +4828,7 @@
       },
       "decision": {
         "recorded_status": "ported",
-        "notes": "evaluates go's js.SelectText as a user gesture (element.go:228-239)"
+        "notes": "evaluates go's js.SelectText as a user gesture (element.go:228-239); focus precedes input trace span and slow motion like go element.go:222-239"
       },
       "references": [
         {
@@ -4830,6 +4855,11 @@
           "role": "implementation",
           "locator": "spec/element_select_all_text_parity_spec.cr",
           "scheme": "path"
+        },
+        {
+          "role": "test",
+          "locator": "spec/input_trace_parity_spec.cr",
+          "scheme": "path"
         }
       ]
     },
@@ -4841,7 +4871,7 @@
       },
       "decision": {
         "recorded_status": "ported",
-        "notes": "DOM.setFileInputFiles runs on the element's context like go's `.Call(el)` (Phase 62)"
+        "notes": "DOM.setFileInputFiles runs on the element's context like go's `.Call(el)` (Phase 62); trace span formats paths as Go slice [a b] like go element.go:404-420"
       },
       "references": [
         {
@@ -4857,6 +4887,11 @@
         {
           "role": "implementation",
           "locator": "spec/element_shadow_root_parity_spec.cr",
+          "scheme": "path"
+        },
+        {
+          "role": "test",
+          "locator": "spec/input_trace_parity_spec.cr",
           "scheme": "path"
         }
       ]
@@ -4968,7 +5003,7 @@
       },
       "decision": {
         "recorded_status": "ported",
-        "notes": "element API parity covered; runs in the element's context like go's `el.page.Context(el.ctx)` (element.go:88-734)"
+        "notes": "element API parity covered; runs in the element's context like go's `el.page.Context(el.ctx)` (element.go:88-734); input trace span starts after ScrollIntoView/WaitEnabled/WaitInteractable like go element.go:121-143"
       },
       "references": [
         {
@@ -4994,6 +5029,11 @@
         {
           "role": "implementation",
           "locator": "spec/live_browser_parity_spec.cr",
+          "scheme": "path"
+        },
+        {
+          "role": "test",
+          "locator": "spec/input_trace_parity_spec.cr",
           "scheme": "path"
         }
       ]
@@ -11206,7 +11246,7 @@
       },
       "decision": {
         "recorded_status": "ported",
-        "notes": "input API parity covered"
+        "notes": "input API parity covered; trace span formats offsets with %.2f and is emitted under the mouse lock like go input.go:288-321"
       },
       "references": [
         {
@@ -11242,6 +11282,11 @@
         {
           "role": "implementation",
           "locator": "spec/input_keymap_spec.cr",
+          "scheme": "path"
+        },
+        {
+          "role": "test",
+          "locator": "spec/input_trace_parity_spec.cr",
           "scheme": "path"
         }
       ]

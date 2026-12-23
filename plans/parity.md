@@ -8,12 +8,13 @@
 ## Where we are
 
 **Current focus:** nothing in flight. The tree is clean and pushed, every gate is
-green. The last *feature* commit is Phase 71 (default browser logger renders go's
-`DefaultLogger` `log.LstdFlags` shape `<date> <time> [rod] <message>`; trace
-labels stay bracketed like go's `TraceType.String`). Earlier phases: Phase 70
-(`must_page` variadic URL join), Phase 69 (`Browser#page` `Target.createTarget`
-options), the repo hygiene commits, and the Porting SQLite ledger migration.
-Full handoff history:
+green. The last *feature* commit is Phase 72 (input trace span ordering and Go
+formatting: click/tap/select/input preconditions before spans, Go slice/`%.2f`
+trace labels, mouse scroll span under the lock). Earlier phases: Phase 71
+(default browser logger `DefaultLogger` format; bracketed trace labels), Phase
+70 (`must_page` variadic URL join), Phase 69 (`Browser#page`
+`Target.createTarget` options), repo hygiene commits, and the Porting SQLite
+ledger migration. Full handoff history:
 [Where we are snapshot (2026-11-23)](parity/where-we-are-snapshot-2026-11-23.md).
 
 The element-context audit (56/62/63), the `gson.Int` sweep (64), the trace-site
@@ -21,14 +22,14 @@ sweep (65), the `Element.Wait*` timing sweep (66), the swallowed element errors
 (67), the stream-reader error flow (68), the page-creation options (69) and the
 examples/docs/builder pass are closed.
 
-**Last commit:** Phase 71 (`port: match go default logger format`) on top of
-Phase 70 and the Porting ledger migration; `git log --oneline -5` shows the
+**Last commit:** Phase 72 (`port: align input trace spans with go`) on top of
+Phases 70–71 and the Porting ledger migration; `git log --oneline -5` shows the
 current head. No work is in flight.
 
-**Gates (2026-12-23, after Phase 71):** `make format` pass ·
+**Gates (2026-12-23, after Phase 72):** `make format` pass ·
 `make lint` pass (241 files) · `make check-examples` pass (30 example files) ·
-`make test` pass (766 examples, 0 failures) · porting gates pass: `inventory`
-(store revision `f2be118b12f933eb048ad1aaf17d0b61` number 3, 7083 rows),
+`make test` pass (773 examples, 0 failures) · porting gates pass: `inventory`
+(store revision `f2be118b12f933eb048ad1aaf17d0b61` number 12, 7083 rows),
 `audit --include-tests` ok (7083 rows / 7083 discovered / 0 errors),
 `reconcile --typed --include-tests` status `analyzed` (0 diagnostics) · upstream
 Go suite: 8/9 packages pass, `go-rod/rod` main package has browser-timing
@@ -48,7 +49,7 @@ references (`plans/parity/divergences.md`) so `audit` is clean. Provenance:
 54 `skipped` legacy protocol rows / 244 `intentional_divergence` / 1182
 `missing` — the latter are test-file helper declarations newly discovered by the
 Porting CLI around the 297 `ported` test rows; the four upstream `t.Skip` tests
-are documented in [divergences](parity/divergences.md)). Phases 23–69 all came
+are documented in [divergences](parity/divergences.md)). Phases 23–72 all came
 from *auditing `vendor/rod` area by area*, so new work has to be found by
 comparing behaviour. The ranked recipes and the swept-so-far list live in the
 [audit playbook](parity/audit-playbook.md).
@@ -104,6 +105,8 @@ comparing behaviour. The ranked recipes and the swept-so-far list live in the
   `must_page` variadic URL join.
 - [Phase 71](parity/phases/phase-71.md) — archived snapshot (completed):
   default browser logger format.
+- [Phase 72](parity/phases/phase-72.md) — archived snapshot (completed):
+  input trace span ordering/format.
 - [Where we are snapshot (2026-11-23)](parity/where-we-are-snapshot-2026-11-23.md)
   — archived snapshot of the previous handoff block.
 

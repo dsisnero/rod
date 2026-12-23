@@ -56,7 +56,9 @@ and porting traps that used to live in the plan entrypoint.
      `tryTraceReq` site (65), the `Element.Wait*` ticker/`select` timing (66),
      `interactable`'s swallowed covered-check error (67), `StreamReader`'s
      swallowed close error / truncated `eof` chunk (68), `Browser#page`'s
-     hard-coded `Target.createTarget` options (69). `Key.Encode` payloads match
+     hard-coded `Target.createTarget` options (69), `must_page` variadic URL join
+     (70), default logger format + trace label decision (71), input trace span
+     ordering + Go slice/`%.2f` formatting (72). `Key.Encode` payloads match
      (Phase 38).
 
 ## Loop checklist
@@ -65,7 +67,7 @@ What "done" means for every phase (AGENTS.md is the authority):
 
 1. red-green: the new spec fails for the intended reason before the fix (stash
    the src change and watch it fail, or write the spec first);
-2. `make format`, `make lint`, `make test` (~2m30s, 761 examples),
+2. `make format`, `make lint`, `make test` (~3m, 773 examples),
    `make check-examples` (every example compiles), and the Porting gates
    `make porting-inventory` / `make porting-audit` / `make porting-reconcile`;
 3. `plans/parity.md`: new Phase entry + **Where we are** + **Next up** updated;

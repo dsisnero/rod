@@ -90,6 +90,13 @@ below describe the Crystal port, not upstream changes.
 
 ### Fixed
 
+- Input trace spans now match go's ordering and formatting: `Element#click` and
+  `#tap` trace only after their hover/enabled/interactable preconditions,
+  `SelectText`/`SelectAllText`/`Select` focus before tracing and slow motion,
+  `InputTime`/`InputColor` run focus/enabled/writable checks before tracing,
+  `SetFiles` renders `[a b]` like go's `%v`, and `Mouse#scroll` renders
+  `scroll (10.00, 20.00)` under the mouse lock. Covered by
+  `spec/input_trace_parity_spec.cr`.
 - `Browser#must_page` accepts go's variadic URL list and joins the parts with
   `/` (`must.go:69-73`), so `must_page("https://host", "path")` targets
   `https://host/path`; `page!` forwards the same variadic arguments. Covered by

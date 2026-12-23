@@ -98,11 +98,13 @@ module Rod
 
     # Scroll the relative offset with specified steps.
     def scroll(offset_x : Float64, offset_y : Float64, steps : Int32) : Nil
-      cleanup = @page.try_trace(Rod::TraceTypeInput, "scroll (#{offset_x}, #{offset_y})")
-      @page.browser.try_slow_motion
+      @mutex.synchronize do
+        # go formats with `fmt.Sprintf("scroll (%.2f, %.2f)", ...)`
+        # (`input.go:293`).
+        cleanup = @page.try_trace(Rod::TraceTypeInput, sprintf("scroll (%.2f, %.2f)", offset_x, offset_y))
+        @page.browser.try_slow_motion
 
-      begin
-        @mutex.synchronize do
+        begin
           if steps < 1
             steps = 1
           end
@@ -133,9 +135,9 @@ module Rod
             )
             event.call(@page)
           end
+        ensure
+          cleanup.call
         end
-      ensure
-        cleanup.call
       end
     end
 
