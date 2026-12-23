@@ -64,6 +64,12 @@ below describe the Crystal port, not upstream changes.
 
 ### Changed
 
+- Default browser logging now renders go's `DefaultLogger` shape:
+  `2026/11/23 04:34:41 [rod] <message>` via a small `Log::Backend` writing to
+  stdout (`utils.go:67`); custom Crystal `Log.setup` backends for `rod` are
+  preserved. Trace labels stay bracketed (`[wait]`, `[input]`, `[query]`) to
+  match go's `TraceType.String` (`dev_helpers.go:26-28`). Covered by
+  `spec/default_logger_parity_spec.cr`.
 - Parity inventory moved to the [`porting-parity` skill](https://github.com/dsisnero/porting/tree/main/skills/porting-parity)
   and the versioned `porting` CLI: the live ledger is the SQLite store
   `plans/project/` (gitignored), `plans/inventory/go_baseline.json` is the seed

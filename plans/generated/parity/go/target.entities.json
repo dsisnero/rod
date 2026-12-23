@@ -66266,12 +66266,44 @@
       "signature": null
     },
     {
+      "id": "src/rod/util/defaults.cr::type::Rod::Util::Defaults.LoggerBackend",
+      "name": "LoggerBackend",
+      "kind": "type",
+      "file": "src/rod/util/defaults.cr",
+      "qualified_name": "Rod::Util::Defaults.LoggerBackend",
+      "signature": null
+    },
+    {
+      "id": "src/rod/util/defaults.cr::method::Rod::Util::Defaults.LoggerBackend.initialize",
+      "name": "initialize",
+      "kind": "method",
+      "file": "src/rod/util/defaults.cr",
+      "qualified_name": "Rod::Util::Defaults.LoggerBackend.initialize",
+      "signature": "(IO @io)"
+    },
+    {
+      "id": "src/rod/util/defaults.cr::method::Rod::Util::Defaults.LoggerBackend.write",
+      "name": "write",
+      "kind": "method",
+      "file": "src/rod/util/defaults.cr",
+      "qualified_name": "Rod::Util::Defaults.LoggerBackend.write",
+      "signature": "(::Log::Entry entry) -> Nil"
+    },
+    {
       "id": "src/rod/util/defaults.cr::method::Rod::Util::Defaults.logger",
       "name": "logger",
       "kind": "method",
       "file": "src/rod/util/defaults.cr",
       "qualified_name": "Rod::Util::Defaults.logger",
-      "signature": "()"
+      "signature": "() -> ::Log"
+    },
+    {
+      "id": "src/rod/util/defaults.cr::method::Rod::Util::Defaults.crystal_default_backend?",
+      "name": "crystal_default_backend?",
+      "kind": "method",
+      "file": "src/rod/util/defaults.cr",
+      "qualified_name": "Rod::Util::Defaults.crystal_default_backend?",
+      "signature": "(::Log::Backend? backend) -> Bool"
     },
     {
       "id": "src/rod/util/defaults.cr::method::Rod::Util::Defaults.trace",

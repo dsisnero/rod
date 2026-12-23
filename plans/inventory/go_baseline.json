@@ -675,7 +675,7 @@
       },
       "decision": {
         "recorded_status": "ported",
-        "notes": "browser API parity covered"
+        "notes": "browser API parity covered; default logger renders go DefaultLogger log.LstdFlags shape `<date> <time> [rod] <message>` on stdout (utils.go:67); Crystal Log.setup custom backends are preserved"
       },
       "references": [
         {
@@ -716,6 +716,11 @@
         {
           "role": "implementation",
           "locator": "spec/browser_clear_states_parity_spec.cr",
+          "scheme": "path"
+        },
+        {
+          "role": "test",
+          "locator": "spec/default_logger_parity_spec.cr",
           "scheme": "path"
         }
       ]
@@ -3455,7 +3460,7 @@
       },
       "decision": {
         "recorded_status": "ported",
-        "notes": "dev helpers API parity covered"
+        "notes": "dev helpers API parity covered; TraceType.String returns bracketed `[type]` (go dev_helpers.go:26-28), so `[wait]` labels stay bracketed in traces"
       },
       "references": [
         {

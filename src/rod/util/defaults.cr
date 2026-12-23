@@ -1,4 +1,21 @@
+require "log"
+
 module Rod::Util::Defaults
+  # Go's DefaultLogger is `log.New(os.Stdout, "[rod] ", log.LstdFlags)`
+  # (`utils.go:67`): `<date> <time> [rod] <message>` in local time.
+  class LoggerBackend < ::Log::Backend
+    def initialize(@io : IO = STDOUT)
+      super(:sync)
+    end
+
+    def write(entry : ::Log::Entry) : Nil
+      timestamp = entry.timestamp.to_local.to_s("%Y/%m/%d %H:%M:%S")
+      @io.puts "#{timestamp} [rod] #{entry.message}"
+      @io.flush
+    end
+  end
+
+  @@logger : ::Log? = nil
   @@trace = false
   @@slow = 0.seconds
   @@monitor = ""
@@ -12,9 +29,20 @@ module Rod::Util::Defaults
   @@url = ""
   @@cdp = Rod::Util::Utils.logger_quiet
 
-  # Default logger
-  def self.logger
-    @@logger ||= ::Log.for("rod")
+  # Default logger. Uses go's `[rod] ` / LstdFlags shape unless the caller
+  # configured a custom `rod` binding through Crystal's `Log.setup`.
+  def self.logger : ::Log
+    log = @@logger ||= ::Log.for("rod")
+    if log.backend.nil? || crystal_default_backend?(log.backend)
+      log.backend = LoggerBackend.new(STDOUT)
+    end
+    log
+  end
+
+  private def self.crystal_default_backend?(backend : ::Log::Backend?) : Bool
+    backend.is_a?(::Log::IOBackend) &&
+      backend.io == STDOUT &&
+      backend.formatter == ::Log::ShortFormat
   end
 
   def self.trace : Bool
