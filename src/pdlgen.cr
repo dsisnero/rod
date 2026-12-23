@@ -4,7 +4,7 @@
 require "./pdlgen/**"
 
 module Pdlgen
-  VERSION = "0.7.0"
+  VERSION = "0.8.1"
 end
 
 Pdlgen::CLI.run

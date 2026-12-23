@@ -9,6 +9,8 @@ below describe the Crystal port, not upstream changes.
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-23
+
 ### Added
 
 - `make check-generate-crystal` (`scripts/check_generate_crystal.sh`): regenerates

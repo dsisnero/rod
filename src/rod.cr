@@ -49,7 +49,7 @@ alias Utils = Rod::Util::Utils
 alias Defaults = Rod::Util::Defaults
 
 module Rod
-  VERSION = "0.7.0"
+  VERSION = "0.8.1"
 
   # Internal aliases
   alias Utils = Util::Utils
