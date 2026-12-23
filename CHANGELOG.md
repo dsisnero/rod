@@ -84,6 +84,10 @@ below describe the Crystal port, not upstream changes.
 
 ### Fixed
 
+- `Browser#must_page` accepts go's variadic URL list and joins the parts with
+  `/` (`must.go:69-73`), so `must_page("https://host", "path")` targets
+  `https://host/path`; `page!` forwards the same variadic arguments. Covered by
+  `spec/must_page_parity_spec.cr`.
 - Example output prints plainly again: the 12 examples that used Crystal's
   `Log.info { ... }` (21 sites) now `puts`, so a run no longer prefixes its output
   with `2026-11-23T04:30:11Z INFO -` (upstream uses `log.Printf`/`fmt.Println`),

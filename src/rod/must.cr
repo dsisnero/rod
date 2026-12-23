@@ -68,9 +68,15 @@ module Rod
     end
 
     # MustPage is similar to page.
-    # The url list will be joined by "/".
-    def must_page(url : String = "about:blank") : Page
-      must_try { page(url) }
+    # The url list will be joined by "/" like go's `Browser.MustPage(url ...string)`
+    # (`must.go:69-73`).
+    def must_page(*url : String) : Page
+      must_try { page(url.join("/")) }
+    end
+
+    # Go's variadic MustPage accepts zero arguments and joins them to "".
+    def must_page : Page
+      must_try { page("") }
     end
 
     # MustPages is similar to pages.

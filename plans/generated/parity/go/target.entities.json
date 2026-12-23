@@ -62090,12 +62090,20 @@
       "signature": "() -> Browser"
     },
     {
-      "id": "src/rod/must.cr::method::Rod.Browser.must_page",
+      "id": "src/rod/must.cr::method::Rod.Browser.must_page#decl:v1:c50e20ed4621fef4ea304a927c962c1ab8a47cddcd50fe3465062cdba7b6a438",
       "name": "must_page",
       "kind": "method",
       "file": "src/rod/must.cr",
       "qualified_name": "Rod.Browser.must_page",
       "signature": "(String url) -> Page"
+    },
+    {
+      "id": "src/rod/must.cr::method::Rod.Browser.must_page#decl:v1:1c58083f0214808adecc08765f8c5a8a668edd1a902ffceed043b97dc69a8b9c",
+      "name": "must_page",
+      "kind": "method",
+      "file": "src/rod/must.cr",
+      "qualified_name": "Rod.Browser.must_page",
+      "signature": "() -> Page"
     },
     {
       "id": "src/rod/must.cr::method::Rod.Browser.must_pages",

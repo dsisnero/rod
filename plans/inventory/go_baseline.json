@@ -182214,7 +182214,7 @@
       },
       "decision": {
         "recorded_status": "ported",
-        "notes": "must wrapper APIs ported with panic-hook behavior parity"
+        "notes": "must wrapper APIs ported with panic-hook behavior parity; joins variadic URL parts with `/` like go's Browser.MustPage(url ...string) (must.go:69-73)"
       },
       "references": [
         {
@@ -182225,6 +182225,11 @@
         {
           "role": "implementation",
           "locator": "spec/must_panic_parity_spec.cr",
+          "scheme": "path"
+        },
+        {
+          "role": "test",
+          "locator": "spec/must_page_parity_spec.cr",
           "scheme": "path"
         }
       ]
